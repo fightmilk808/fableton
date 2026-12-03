@@ -1,0 +1,161 @@
+{
+  "result": {
+    "is_playing": false,
+    "return_tracks": [
+      "A-Reverb",
+      "B-Delay"
+    ],
+    "scene_count": 8,
+    "snapshot_scope": "46ff488a08ac40ccb515bc0e52e8359c",
+    "tempo": 142.48800659179688,
+    "time_signature": "4/4",
+    "track_count": 12,
+    "tracks": [
+      {
+        "armed": false,
+        "clips": 0,
+        "devices": [],
+        "id": 1,
+        "index": 0,
+        "muted": true,
+        "name": "1-Example Mix",
+        "soloed": false,
+        "type": "audio",
+        "volume": 0.85
+      },
+      {
+        "armed": false,
+        "clips": 0,
+        "devices": [],
+        "id": 6,
+        "index": 1,
+        "muted": false,
+        "name": "DECK A (originals)",
+        "soloed": false,
+        "type": "audio",
+        "volume": 0.85
+      },
+      {
+        "armed": false,
+        "clips": 0,
+        "devices": [],
+        "id": 7,
+        "index": 2,
+        "muted": false,
+        "name": "DECK B (originals)",
+        "soloed": false,
+        "type": "audio",
+        "volume": 0.85
+      },
+      {
+        "armed": false,
+        "clips": 0,
+        "devices": [],
+        "id": 8,
+        "index": 3,
+        "muted": false,
+        "name": "DECK C (overlaps)",
+        "soloed": false,
+        "type": "audio",
+        "volume": 0.85
+      },
+      {
+        "armed": false,
+        "clips": 0,
+        "devices": [],
+        "id": 9,
+        "index": 4,
+        "muted": false,
+        "name": "ACAPELLAS (originals)",
+        "soloed": false,
+        "type": "audio",
+        "volume": 0.85
+      },
+      {
+        "armed": false,
+        "clips": 0,
+        "devices": [],
+        "id": 2,
+        "index": 5,
+        "muted": false,
+        "name": "6-Audio",
+        "soloed": false,
+        "type": "audio",
+        "volume": 0.85
+      },
+      {
+        "armed": false,
+        "clips": 0,
+        "devices": [],
+        "id": 3,
+        "index": 6,
+        "muted": false,
+        "name": "7-Audio",
+        "soloed": false,
+        "type": "audio",
+        "volume": 0.85
+      },
+      {
+        "armed": false,
+        "clips": 0,
+        "devices": [],
+        "id": 4,
+        "index": 7,
+        "muted": false,
+        "name": "8-Audio",
+        "soloed": false,
+        "type": "audio",
+        "volume": 0.85
+      },
+      {
+        "armed": false,
+        "clips": 0,
+        "devices": [],
+        "id": 5,
+        "index": 8,
+        "muted": false,
+        "name": "9-Audio",
+        "soloed": false,
+        "type": "audio",
+        "volume": 0.85
+      },
+      {
+        "armed": false,
+        "clips": 0,
+        "devices": [],
+        "id": 10,
+        "index": 9,
+        "muted": false,
+        "name": "TRACKLIST",
+        "soloed": false,
+        "type": "midi",
+        "volume": 0.85
+      },
+      {
+        "armed": false,
+        "clips": 0,
+        "devices": [],
+        "id": 11,
+        "index": 10,
+        "muted": false,
+        "name": "LAYERS (acapellas)",
+        "soloed": false,
+        "type": "midi",
+        "volume": 0.85
+      },
+      {
+        "armed": false,
+        "clips": 0,
+        "devices": [],
+        "id": 12,
+        "index": 11,
+        "muted": false,
+        "name": "TRANSITIONS",
+        "soloed": false,
+        "type": "midi",
+        "volume": 0.85
+      }
+    ]
+  },
+  "status": "success"
+}

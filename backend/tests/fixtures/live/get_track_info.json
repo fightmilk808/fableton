@@ -1,0 +1,66 @@
+{
+  "result": {
+    "arm": false,
+    "can_be_frozen": true,
+    "clip_slots": [
+      {
+        "clip": null,
+        "has_clip": false,
+        "index": 0
+      },
+      {
+        "clip": null,
+        "has_clip": false,
+        "index": 1
+      },
+      {
+        "clip": null,
+        "has_clip": false,
+        "index": 2
+      },
+      {
+        "clip": null,
+        "has_clip": false,
+        "index": 3
+      },
+      {
+        "clip": null,
+        "has_clip": false,
+        "index": 4
+      },
+      {
+        "clip": null,
+        "has_clip": false,
+        "index": 5
+      },
+      {
+        "clip": null,
+        "has_clip": false,
+        "index": 6
+      },
+      {
+        "clip": null,
+        "has_clip": false,
+        "index": 7
+      }
+    ],
+    "color_index": 10,
+    "devices": [],
+    "fired_slot_index": -1,
+    "index": 0,
+    "is_audio_track": true,
+    "is_frozen": false,
+    "is_midi_track": false,
+    "mute": true,
+    "name": "1-Example Mix",
+    "panning": 0.0,
+    "playing_slot_index": -1,
+    "sends": [
+      0.0,
+      0.0
+    ],
+    "solo": false,
+    "volume": 0.8500000238418579
+  },
+  "status": "success"
+}

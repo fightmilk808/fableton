@@ -1,0 +1,16 @@
+{"sections": [
+ {"at": "0:00", "world": "mycelium", "mode": 0, "palette": "mycelium", "feedback": 0.3, "note": "Tipper - Dreamsters VIP"},
+ {"at": "1:23", "world": "mandala", "mode": 0, "palette": "saffron", "feedback": 0.35, "note": "Missy Elliott - Get Ur Freak On"},
+ {"at": "2:05", "world": "geometry", "mode": 0, "palette": "neon", "feedback": 0.55, "note": "Snoop Dogg - Drop It Like It's Hot (clicks)"},
+ {"at": "2:46", "world": "voronoi", "mode": 0, "palette": "acid", "feedback": 0.2, "note": "Tipper - Tear Strips Off"},
+ {"at": "3:28", "world": "tunnel", "mode": 0, "palette": "siren", "feedback": 0.15, "note": "Kendrick Lamar - m.A.A.d city (Jump Around squeal rides inside it)"},
+ {"at": "4:09", "world": "julia", "mode": 0, "palette": "gold", "feedback": 0.2, "note": "Dr. Dre - Still D.R.E."},
+ {"at": "4:51", "world": "gyroid", "mode": 0, "palette": "steel", "feedback": 0.1, "note": "Mobb Deep - Shook Ones, Pt. II"},
+ {"at": "5:32", "world": "kifs", "mode": 0, "palette": "toxic", "feedback": 0.15, "note": "Pharoahe Monch - Simon Says"},
+ {"at": "6:12", "world": "oilfilm", "mode": 0, "palette": "elemental", "feedback": 0.2, "note": "Kendrick Lamar - ELEMENT."},
+ {"at": "6:53", "world": "spiral", "mode": 0, "palette": "ultraviolet", "feedback": 0.0, "note": "Ying Yang Twins - Wait (The Whisper Song)"},
+ {"at": "7:30", "world": "hyper", "mode": 0, "palette": "candy", "feedback": 0.15, "note": "Missy Elliott - Work It"},
+ {"at": "8:41", "world": "contour", "mode": 0, "palette": "teal_ember", "feedback": 0.3, "note": "Tipper - Off Kilter (VIP Mix)"},
+ {"at": "9:56", "world": "blobs", "mode": 0, "palette": "swamp", "feedback": 0.35, "note": "Tipper - Swamp Thing"},
+ {"at": "10:34", "world": "smoke", "mode": 0, "palette": "haze", "feedback": 0.3, "note": "Cypress Hill - How I Could Just Kill a Man"}
+]}

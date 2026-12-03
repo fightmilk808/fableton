@@ -1,0 +1,38 @@
+{
+  "result": {
+    "bridge_version": "1.8.1",
+    "clip_trigger_quantization": 4,
+    "current_song_time": 5043.963119986788,
+    "is_playing": false,
+    "live_version": "12.4.6",
+    "loop": false,
+    "loop_length": 16.0,
+    "loop_start": 8.0,
+    "master_track": {
+      "name": "Master",
+      "panning": 0.0,
+      "volume": 0.8500000238418579
+    },
+    "record_mode": false,
+    "return_track_count": 2,
+    "root_note": 0,
+    "scale_name": "Major",
+    "scene_count": 8,
+    "scene_names": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "signature_denominator": 4,
+    "signature_numerator": 4,
+    "song_length": 8909.084397113304,
+    "tempo": 142.48800659179688,
+    "track_count": 12
+  },
+  "status": "success"
+}

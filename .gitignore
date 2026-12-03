@@ -1,0 +1,13 @@
+data/
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+dist/
+.DS_Store
+.env
+demo-data/
+
+# local tools
+.claude/
+*.bak*

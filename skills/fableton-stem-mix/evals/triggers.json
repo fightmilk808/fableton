@@ -1,0 +1,25 @@
+{
+  "skill": "fableton-stem-mix",
+  "test_cases": [
+    {
+      "input": "stem mix a set from my Fableton library",
+      "should_trigger": true
+    },
+    {
+      "input": "make me a mix with vocals teased over the previous track",
+      "should_trigger": true
+    },
+    {
+      "input": "layer the drums of track A under the bass of track B in Ableton",
+      "should_trigger": true
+    },
+    {
+      "input": "what's the weather today",
+      "should_trigger": false
+    },
+    {
+      "input": "write a SQL query for Metabase",
+      "should_trigger": false
+    }
+  ]
+}

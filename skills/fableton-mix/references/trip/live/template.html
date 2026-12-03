@@ -1,0 +1,655 @@
+<title>Live Trip VJ</title>
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the picture is the page; one thin console floats over it and sleeps when the mouse does. Single dark look. */
+:root {
+  --bg: #050308;
+  --ink: #ece6f4;
+  --dim: #8d84a0;
+  --line: rgba(236, 230, 244, 0.14);
+  --panel: rgba(8, 5, 14, 0.78);
+  --accent: #39ff88;
+  --hot: #ff2d6f;
+  --display: "Syne", "Avenir Next", "Helvetica Neue", sans-serif;
+  --mono: "IBM Plex Mono", "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.4 var(--mono); overflow: hidden; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #000; cursor: default; }
+body.sleep { cursor: none; }
+body.sleep #console, body.sleep #caption, body.sleep #hint { opacity: 0; pointer-events: none; }
+#console, #caption, #hint { transition: opacity 0.4s; }
+
+#console {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 5;
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  padding-bottom: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: linear-gradient(var(--panel), rgba(8, 5, 14, 0));
+  display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+}
+#console.hidden-ui { display: none; }
+.brand { font: 800 15px/1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; margin-right: 6px; }
+.brand b { color: var(--accent); }
+.group { display: flex; align-items: center; gap: 6px; min-width: 0; }
+label.k { color: var(--dim); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+button, select, input[type=range] { font: inherit; color: var(--ink); }
+button {
+  background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; cursor: pointer;
+  white-space: nowrap;
+}
+button:hover { border-color: var(--ink); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.primary { border-color: var(--accent); color: var(--accent); }
+button.rec.on { border-color: var(--hot); color: var(--hot); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { button.rec.on { animation: none; } }
+select { background: rgba(0, 0, 0, 0.4); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; max-width: 150px; }
+input[type=range] { width: 90px; accent-color: var(--accent); }
+input[type=file] { display: none; }
+#time { font-variant-numeric: tabular-nums; min-width: 9ch; }
+#seek { width: min(260px, 40vw); }
+#bpm { min-width: 7ch; font-variant-numeric: tabular-nums; }
+.pill { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+.pill.on { color: var(--accent); }
+
+#caption {
+  position: fixed; left: 0; bottom: 0; z-index: 4; max-width: min(70vw, 720px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+#caption .rec-name { font: 800 clamp(20px, 3.2vw, 40px)/1.05 var(--display); text-wrap: balance; }
+#caption .rec-meta { color: var(--dim); margin-top: 4px; }
+#hint {
+  position: fixed; right: 0; bottom: 0; z-index: 4; color: var(--dim); font-size: 11px; text-align: right;
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+}
+#hint kbd { color: var(--ink); font: inherit; }
+#toast {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; max-width: 80vw;
+}
+#drop {
+  position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; text-align: center; pointer-events: none;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+#drop h1 { font: 800 clamp(34px, 7vw, 96px)/0.95 var(--display); margin: 0 0 14px; text-transform: uppercase; letter-spacing: -0.02em; }
+#drop h1 b { color: var(--accent); }
+#drop p { color: var(--dim); max-width: 46ch; margin: 0 auto; }
+@media (max-width: 600px) {
+  #seek { width: 100%; }
+  #caption { max-width: 90vw; }
+  #hint { display: none; }
+}
+</style>
+
+<canvas id="stage"></canvas>
+
+<div id="console">
+  <div class="brand">Live <b>Trip</b> VJ</div>
+  <div class="group">
+    <button id="open" class="primary" type="button">Open mix</button>
+    <input id="file" type="file" accept="audio/mpeg,audio/*">
+    <button id="play" type="button" disabled>Play</button>
+    <span id="time">0:00 / 0:00</span>
+    <input id="seek" type="range" min="0" max="1000" value="0" disabled aria-label="Position">
+  </div>
+  <div class="group">
+    <label class="k" for="world">World</label>
+    <select id="world"></select>
+    <button id="mode" type="button" title="Mode (M)">mode 0</button>
+    <label class="k" for="palette">Palette</label>
+    <select id="palette"></select>
+    <label class="k" for="feedback">Trail</label>
+    <input id="feedback" type="range" min="0" max="90" value="25" aria-label="Feedback trail">
+  </div>
+  <div class="group">
+    <button id="random" type="button" title="Random scene (N)">Shuffle</button>
+    <button id="follow" type="button" title="Follow the tracklist (A)">Follow: on</button>
+    <button id="tap" type="button" title="Tap tempo (T)">Tap</button>
+    <span id="bpm" class="pill">-- bpm</span>
+  </div>
+  <div class="group">
+    <label class="k" for="scale">Res</label>
+    <select id="scale">
+      <option value="1">full</option>
+      <option value="0.75">3/4</option>
+      <option value="0.5" selected>1/2</option>
+      <option value="0.35">1/3</option>
+    </select>
+    <button id="record" class="rec" type="button" title="Record (R)">Record</button>
+    <button id="full" type="button" title="Fullscreen (F)">Fullscreen</button>
+    <button id="hide" type="button" title="Hide console (H)">Hide</button>
+  </div>
+</div>
+
+<div id="drop">
+  <div>
+    <h1>Live <b>Trip</b> VJ</h1>
+    <p>Open a mix mp3. It stays in this browser. The worlds react to its kicks, bass and ear candy; a tracklist in its tags switches the world on every record.</p>
+  </div>
+</div>
+
+<div id="caption" hidden>
+  <div class="rec-name" id="recName"></div>
+  <div class="rec-meta" id="recMeta"></div>
+</div>
+<div id="hint"><kbd>[</kbd> <kbd>]</kbd> world · <kbd>M</kbd> mode · <kbd>P</kbd> palette · <kbd>N</kbd> shuffle · <kbd>A</kbd> follow · <kbd>T</kbd> tap · <kbd>space</kbd> play · <kbd>←</kbd> <kbd>→</kbd> seek · <kbd>R</kbd> rec · <kbd>F</kbd> full · <kbd>H</kbd> hide</div>
+<div id="toast" hidden></div>
+
+<script id="bundle" type="application/json">/*__BUNDLE__*/</script>
+<script>
+"use strict";
+const BUNDLE = JSON.parse(document.getElementById("bundle").textContent);
+const WORLDS = Object.keys(BUNDLE.worlds);
+const PALETTES = BUNDLE.palettes;
+const PAL_NAMES = Object.keys(PALETTES);
+const NBANDS = 64, MIN_SECTION = 12, MELT_SECONDS = 2.0;
+const $ = (id) => document.getElementById(id);
+
+// ------------------------------------------------------------------ helpers
+function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+function colours(pal) { return (typeof pal === "string" ? PALETTES[pal] || PALETTES.acid : pal).flatMap(hexRGB); }
+function fmt(t) { t = Math.max(0, t | 0); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; }
+function secs(at) { return String(at).split(":").reduce((a, v) => a * 60 + parseFloat(v), 0); }
+function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { return () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }; }
+function shuffled(arr, r) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+let toastTimer;
+function toast(msg, ms = 2600) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms); }
+
+// ------------------------------------------------------------------ ID3: synced-lyrics tracklist out of the mp3's USLT frame
+function readID3(buf) {
+  const u8 = new Uint8Array(buf);
+  if (u8.length < 10 || String.fromCharCode(u8[0], u8[1], u8[2]) !== "ID3") return { lyrics: "", title: "" };
+  const ver = u8[3], flags = u8[5];
+  const size = (u8[6] << 21) | (u8[7] << 14) | (u8[8] << 7) | u8[9];
+  let p = 10;
+  if (flags & 0x40) { p += ver >= 4 ? ((u8[10] << 21) | (u8[11] << 14) | (u8[12] << 7) | u8[13]) : ((u8[10] << 24) | (u8[11] << 16) | (u8[12] << 8) | u8[13]) + 4; }
+  const end = Math.min(10 + size, u8.length);
+  const dec = (enc, bytes) => {
+    if (enc === 0) return new TextDecoder("latin1").decode(bytes);
+    if (enc === 3) return new TextDecoder("utf-8").decode(bytes);
+    if (enc === 2) return new TextDecoder("utf-16be").decode(bytes);
+    return new TextDecoder("utf-16").decode(bytes);
+  };
+  const termLen = (enc) => (enc === 1 || enc === 2) ? 2 : 1;
+  const findNull = (bytes, from, w) => { for (let i = from; i + w <= bytes.length; i += w) { if (bytes[i] === 0 && (w === 1 || bytes[i + 1] === 0)) return i; } return -1; };
+  let lyrics = "", title = "";
+  while (p + 10 <= end) {
+    const id = String.fromCharCode(u8[p], u8[p + 1], u8[p + 2], u8[p + 3]);
+    if (!/^[A-Z0-9]{4}$/.test(id)) break;
+    const fs = ver >= 4 ? ((u8[p + 4] << 21) | (u8[p + 5] << 14) | (u8[p + 6] << 7) | u8[p + 7])
+                        : ((u8[p + 4] << 24) | (u8[p + 5] << 16) | (u8[p + 6] << 8) | u8[p + 7]);
+    const body = u8.subarray(p + 10, p + 10 + fs);
+    if (id === "USLT" && body.length > 4) {
+      const enc = body[0], w = termLen(enc);
+      const d = findNull(body, 4, w);
+      const txt = dec(enc, body.subarray(d < 0 ? 4 : d + w));
+      if (!lyrics || d === 4) lyrics = txt.replace(/\0+$/, "");
+    } else if (id === "TIT2" && body.length > 1) {
+      title = dec(body[0], body.subarray(1)).replace(/\0+$/, "");
+    }
+    p += 10 + fs;
+  }
+  return { lyrics, title };
+}
+// "[02:53.00]Artist - Title  (rider)" lines -> {t, name, bed}; a bed is a record with no "(... over X)" rider.
+function parseTracklist(lyrics) {
+  const rows = [];
+  for (const ln of lyrics.split(/\r?\n/)) {
+    const m = ln.trim().match(/^\[(\d+):(\d{2})(?:[.:]\d+)?\](.*)$/);
+    if (!m) continue;
+    const text = m[3].trim();
+    rows.push({ t: parseInt(m[1]) * 60 + parseInt(m[2]), name: text.split("  (")[0].trim(), bed: !text.includes("  ("), text });
+  }
+  return rows;
+}
+
+// ------------------------------------------------------------------ the show: one scene per record
+function buildShow(name, rows) {
+  const stem = name.replace(/\.[^.]+$/, "");
+  const key = Object.keys(BUNDLE.shows).find((k) => k.replace(/-/g, " ") === stem.toLowerCase());
+  if (key) {
+    const sections = BUNDLE.shows[key].sections.map((s) => ({ ...s, t: secs(s.at), note: s.note || "" }));
+    sections[0].t = 0;
+    return { sections, events: rows.filter((r) => !r.bed).map((r) => r.t), source: "show " + key };
+  }
+  const beds = [];
+  for (const r of rows) if (r.bed && (!beds.length || r.t - beds[beds.length - 1].t >= MIN_SECTION)) beds.push(r);
+  if (!beds.length || beds[0].t > 0) beds.unshift({ t: 0, name: "intro" });
+  const r = rng(hashStr(stem) || 1);
+  const deck = shuffled(WORLDS, r), pals = shuffled(PAL_NAMES, r);
+  const sections = beds.map((b, i) => {
+    const w = deck[i % deck.length];
+    return { t: b.t, world: w, mode: Math.floor(i / deck.length) % 2, palette: pals[i % pals.length], feedback: w === "spiral" ? 0 : 0.25, note: b.name };
+  });
+  return { sections, events: rows.filter((x) => !x.bed).map((x) => x.t), source: rows.length ? "tracklist" : "dealt" };
+}
+
+// ------------------------------------------------------------------ audio analysis: the offline features, live from the full mix
+class Hits { // instant attack, exponential release, normalised by a slowly forgetting peak of the positive flux
+  constructor(tau) { this.tau = tau; this.prev = -200; this.top = 1e-3; this.v = 0; }
+  step(db, dt) {
+    const d = Math.max(0, db - this.prev); this.prev = db;
+    this.top = Math.max(this.top * Math.exp(-dt / 25), d);
+    const x = Math.min(1.2, d / (this.top + 1e-6));
+    this.v = Math.max(x, this.v * Math.exp(-dt / this.tau));
+    return this.v;
+  }
+}
+class Level { // running 10th..98th percentile stand-in (slow floor and ceiling), then attack/release smoothing
+  constructor(att, rel) { this.att = att; this.rel = rel; this.lo = Infinity; this.hi = -Infinity; this.v = 0; }
+  step(db, dt) {
+    if (!isFinite(db)) db = -100;
+    if (db < this.lo) this.lo = db; else this.lo += (db - this.lo) * Math.min(1, dt / 12);
+    if (db > this.hi) this.hi = db; else this.hi += (db - this.hi) * Math.min(1, dt / 20);
+    const x = Math.max(0, Math.min(1, (db - this.lo) / Math.max(this.hi - this.lo, 6)));
+    const k = 1 - Math.exp(-dt / (x > this.v ? this.att : this.rel));
+    this.v += (x - this.v) * k;
+    return this.v;
+  }
+}
+class Tempo { // onset-strength autocorrelation over the last 8 s, 60-180 bpm, phase by comb filter; tap tempo overrides
+  constructor() { this.rate = 100; this.buf = new Float32Array(this.rate * 8); this.n = 0; this.acc = 0; this.accN = 0; this.period = 0.5; this.phase = 0; this.bpm = 0; this.base = 0; this.t0 = 0; this.lastEst = 0; this.manual = false; this.taps = []; }
+  push(onset, t, dt) {
+    this.acc += onset; this.accN++;
+    const slot = Math.floor(t * this.rate);
+    if (slot !== this.lastSlot) { // frames are slower than the grid: hold the value over the slots a frame skipped
+      const v = this.acc / Math.max(1, this.accN), skipped = this.lastSlot == null ? 1 : Math.max(1, Math.min(this.buf.length, slot - this.lastSlot));
+      for (let s = 0; s < skipped; s++) { this.buf[this.n % this.buf.length] = v; this.n++; }
+      this.lastSlot = slot; this.acc = 0; this.accN = 0;
+    }
+    if (!this.manual && t - this.lastEst > 2 && this.n > this.buf.length) { this.lastEst = t; this.estimate(t); }
+  }
+  estimate(t) {
+    const N = this.buf.length, x = new Float32Array(N);
+    let mean = 0; for (let i = 0; i < N; i++) mean += this.buf[i]; mean /= N;
+    for (let i = 0; i < N; i++) x[i] = this.buf[(this.n + i) % N] - mean;
+    let best = 0, bestLag = 0;
+    const lo = Math.round(this.rate * 60 / 180), hi = Math.round(this.rate * 60 / 60);
+    const ac = new Float32Array(4 * hi + 1);
+    for (let lag = lo; lag <= 4 * hi && lag < N; lag++) {
+      let s = 0; for (let i = lag; i < N; i++) s += x[i] * x[i - lag];
+      ac[lag] = s / (N - lag);
+    }
+    // A beat lag is backed by its 2-beat and bar lags; a 1.5-beat or triplet lag is not, so the comb drops it.
+    for (let lag = lo; lag <= hi; lag++) {
+      const bpm = 60 * this.rate / lag;
+      let s = ac[lag] + 0.5 * ac[2 * lag] + 0.5 * ac[Math.min(4 * lag, ac.length - 1)];
+      s *= 1 - 0.3 * Math.abs(Math.log2(bpm / 105)); // mild preference for 75..145
+      if (this.bpm) s *= 1 + 0.25 * Math.exp(-Math.pow((bpm - this.bpm) / 6, 2)); // stickiness
+      if (s > best) { best = s; bestLag = lag; }
+    }
+    if (!bestLag || best <= 0) return;
+    const period = bestLag / this.rate;
+    let bestPh = 0, bestS = -1;
+    for (let k = 0; k < bestLag; k++) { let s = 0; for (let i = k; i < N; i += bestLag) s += x[i]; if (s > bestS) { bestS = s; bestPh = k; } }
+    const tStart = t - N / this.rate; // buffer start time
+    const beatTime = tStart + bestPh / this.rate;
+    this.setGrid(period, beatTime, t);
+  }
+  setGrid(period, beatTime, t) {
+    const cur = this.beatN(t);
+    this.period = period; this.bpm = 60 / period;
+    const n = Math.round((t - beatTime) / period);
+    this.t0 = beatTime + n * period; this.base = Math.round(cur);
+  }
+  beatN(t) { return this.base + (t - this.t0) / this.period; }
+  tap(t) {
+    this.taps = this.taps.filter((x) => t - x < 3); this.taps.push(t);
+    if (this.taps.length >= 2) {
+      const gaps = []; for (let i = 1; i < this.taps.length; i++) gaps.push(this.taps[i] - this.taps[i - 1]);
+      const period = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+      this.manual = true; this.setGrid(period, t, t);
+    }
+  }
+  reset() { this.n = 0; this.manual = false; this.taps = []; this.bpm = 0; this.base = 64; this.t0 = 0; this.period = 0.5; this.lastEst = 0; }
+}
+
+class Analyser {
+  constructor(ctx, source) {
+    this.an = ctx.createAnalyser(); this.an.fftSize = 4096; this.an.smoothingTimeConstant = 0;
+    source.connect(this.an);
+    this.sr = ctx.sampleRate; this.bins = this.an.frequencyBinCount; this.db = new Float32Array(this.bins);
+    this.hz = this.sr / this.an.fftSize;
+    this.kick = new Hits(0.14); this.snare = new Hits(0.16); this.hat = new Hits(0.07); this.voxhit = new Hits(0.3);
+    this.bass = new Level(0.03, 0.25); this.other = new Level(0.05, 0.3); this.vox = new Level(0.03, 0.2); this.loud = new Level(0.05, 0.4);
+    this.hueL = new Level(2.0, 2.0);
+    this.edges = Array.from({ length: NBANDS + 1 }, (_, i) => 40 * Math.pow(300, i / NBANDS));
+    this.specLo = new Float32Array(NBANDS).fill(Infinity); this.specHi = new Float32Array(NBANDS).fill(-Infinity);
+    this.spec = new Float32Array(NBANDS); this.spec8 = new Uint8Array(NBANDS);
+    this.tempo = new Tempo(); this.tempo.reset();
+    this.flow = 0; this.u = { kick: 0, snare: 0, hat: 0, bass: 0, other: 0, vox: 0, voxhit: 0, loud: 0, hue: 0, flow: 0, beatn: 64 };
+  }
+  band(lo, hi) { // summed power of the bins in [lo, hi) Hz, in dB
+    let s = 0; const a = Math.max(1, Math.floor(lo / this.hz)), b = Math.min(this.bins, Math.ceil(hi / this.hz));
+    for (let i = a; i < b; i++) s += Math.pow(10, this.db[i] / 10);
+    return 10 * Math.log10(s + 1e-12);
+  }
+  step(t, dt) {
+    this.an.getFloatFrequencyData(this.db);
+    const u = this.u;
+    u.kick = this.kick.step(this.band(30, 130), dt);
+    u.snare = this.snare.step(this.band(1500, 5000), dt);
+    u.hat = this.hat.step(this.band(6000, 11000), dt);
+    u.bass = this.bass.step(this.band(30, 250), dt);
+    u.other = this.other.step(this.band(300, 4000), dt);
+    u.vox = this.vox.step(this.band(1500, 6000), dt);
+    u.voxhit = this.voxhit.step(this.band(2000, 8000), dt) * (u.vox > 0.15 ? 1 : 0);
+    u.loud = this.loud.step(this.band(30, 16000), dt);
+    let num = 0, den = 0;
+    for (let i = 1; i < this.bins; i++) { const p = Math.pow(10, this.db[i] / 10); num += p * i * this.hz; den += p; }
+    u.hue = this.hueL.step(Math.log2(Math.max(50, num / (den + 1e-12))) * 10, dt) * 0.35;
+    const k = Math.exp(-dt / 0.12);
+    for (let i = 0; i < NBANDS; i++) {
+      const d = this.band(this.edges[i], this.edges[i + 1]);
+      if (d < this.specLo[i]) this.specLo[i] = d; else this.specLo[i] += (d - this.specLo[i]) * Math.min(1, dt / 15);
+      if (d > this.specHi[i]) this.specHi[i] = d; else this.specHi[i] += (d - this.specHi[i]) * Math.min(1, dt / 20);
+      const x = Math.max(0, Math.min(1, (d - this.specLo[i]) / Math.max(this.specHi[i] - this.specLo[i], 6)));
+      this.spec[i] = Math.max(x, this.spec[i] * k);
+      this.spec8[i] = this.spec[i] * 255;
+    }
+    this.flow += (0.35 + 0.9 * Math.pow(u.loud, 1.5) + 0.4 * u.bass) * dt;
+    u.flow = this.flow;
+    this.tempo.push(u.kick + 0.4 * u.snare, t, dt);
+    u.beatn = this.tempo.beatN(t);
+    return u;
+  }
+}
+
+// ------------------------------------------------------------------ WebGL2: the offline pipeline, world -> melt -> post -> screen
+class GL {
+  constructor(canvas) {
+    this.canvas = canvas;
+    const gl = this.gl = canvas.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+    if (!gl) throw new Error("WebGL2 is not available in this browser");
+    this.float = !!gl.getExtension("EXT_color_buffer_float");
+    this.vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    this.progs = {}; this.w = 0; this.h = 0; this.i = 0;
+    this.specTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.specTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, NBANDS, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(NBANDS));
+    this.blit = this.compile("blit", BUNDLE.common + "\nuniform sampler2D uPost; void main(){ fragColor = vec4(texture(uPost, gl_FragCoord.xy / uRes).rgb, 1.0); }\n");
+  }
+  compile(name, frag) {
+    const gl = this.gl;
+    const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(`${name}: ${gl.getShaderInfoLog(s)}`); return s; };
+    const p = gl.createProgram();
+    gl.attachShader(p, mk(gl.VERTEX_SHADER, "#version 300 es\nin vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }"));
+    gl.attachShader(p, mk(gl.FRAGMENT_SHADER, frag));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`${name}: ${gl.getProgramInfoLog(p)}`);
+    const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name.replace("[0]", "")] = gl.getUniformLocation(p, info.name); }
+    return { p, u, a: gl.getAttribLocation(p, "p") };
+  }
+  prog(name) {
+    if (!this.progs[name]) {
+      let src = BUNDLE.common + "\n";
+      if (BUNDLE.worlds[name]) {
+        src += BUNDLE.worlds[name] + "\nvoid main() { vec2 uv = gl_FragCoord.xy / uRes; vec2 p = (gl_FragCoord.xy * 2.0 - uRes) / uRes.y - uCenter; fragColor = vec4(max(scene(uv, p), 0.0), 1.0); }\n";
+      } else src += BUNDLE.passes[name];
+      this.progs[name] = this.compile(name, src);
+    }
+    return this.progs[name];
+  }
+  target(mip) {
+    const gl = this.gl, tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (this.float) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, this.w, this.h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, this.w, this.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    return { tex, fbo };
+  }
+  resize(w, h) {
+    if (w === this.w && h === this.h) return;
+    const gl = this.gl;
+    if (this.a) for (const t of [this.a, this.b, this.m, ...this.post]) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fbo); }
+    this.w = w; this.h = h;
+    this.a = this.target(); this.b = this.target(); this.m = this.target(true); this.post = [this.target(), this.target()];
+  }
+  draw(name, fbo, uniforms, textures) {
+    const gl = this.gl, pr = name === "blit" ? this.blit : this.prog(name);
+    gl.useProgram(pr.p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo); gl.enableVertexAttribArray(pr.a); gl.vertexAttribPointer(pr.a, 2, gl.FLOAT, false, 0, 0);
+    for (const [k, v] of Object.entries(uniforms)) {
+      const loc = pr.u[k]; if (loc == null) continue;
+      if (typeof v === "number") gl.uniform1f(loc, v);
+      else if (v.length === 2) gl.uniform2f(loc, v[0], v[1]);
+      else if (v.length === 12) gl.uniform3fv(loc, v);
+    }
+    let unit = 0;
+    for (const [k, t] of Object.entries(textures)) {
+      const loc = pr.u[k]; if (loc == null) continue;
+      gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(loc, unit); unit++;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.viewport(0, 0, fbo ? this.w : this.canvas.width, fbo ? this.h : this.canvas.height);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  frame(u, spec8, cur, prev, k, feedback) {
+    const gl = this.gl;
+    gl.bindTexture(gl.TEXTURE_2D, this.specTex);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NBANDS, 1, gl.RED, gl.UNSIGNED_BYTE, spec8);
+    const last = this.post[this.i % 2];
+    const base = { ...u, uRes: [this.w, this.h], uCenter: [0, 0] };
+    const tex = { uSpec: this.specTex, uPrev: last.tex };
+    this.draw(cur.world, this.a.fbo, { ...base, uMode: cur.mode, uPal: cur.colours }, tex);
+    if (prev && k < 1) {
+      this.draw(prev.world, this.b.fbo, { ...base, uMode: prev.mode, uPal: prev.colours }, tex);
+      this.draw("trans", this.m.fbo, { ...base, uK: k, uPal: cur.colours }, { uA: this.a.tex, uB: this.b.tex });
+    } else {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.a.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.m.fbo);
+      gl.blitFramebuffer(0, 0, this.w, this.h, 0, 0, this.w, this.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    }
+    gl.bindTexture(gl.TEXTURE_2D, this.m.tex); gl.generateMipmap(gl.TEXTURE_2D);
+    const out = this.post[(this.i + 1) % 2];
+    this.draw("post", out.fbo, { ...base, uFeedback: feedback }, { uScene: this.m.tex, uPrev: last.tex });
+    this.draw("blit", null, { uRes: [this.canvas.width, this.canvas.height] }, { uPost: out.tex });
+    this.i++;
+  }
+}
+
+// ------------------------------------------------------------------ the page
+const canvas = $("stage"), audio = new Audio();
+audio.crossOrigin = "anonymous";
+let gl, actx, analyser, dest, show = null, mixName = "", sceneCur = null, scenePrev = null, meltAt = -1, follow = true;
+let sectionIdx = -1, flashAt = -99, lastT = 0, lastTick = performance.now(), recorder = null, chunks = [], downloads = undefined;
+let cycleAt = 0, manualUntil = -1;
+
+function scene(world, mode, palette, feedback) {
+  return { world, mode: +mode, palette, feedback: +feedback, colours: colours(palette) };
+}
+function setScene(s, melt = true) {
+  if (sceneCur && melt) { scenePrev = sceneCur; meltAt = audio.currentTime; flashAt = audio.currentTime; }
+  sceneCur = s;
+  $("world").value = s.world; $("mode").textContent = "mode " + s.mode;
+  $("palette").value = typeof s.palette === "string" ? s.palette : "custom";
+  $("feedback").value = Math.round(s.feedback * 100);
+}
+function fromControls() {
+  const pal = $("palette").value === "custom" && sceneCur ? sceneCur.palette : $("palette").value;
+  setScene(scene($("world").value, $("mode").textContent.endsWith("1") ? 1 : 0, pal, $("feedback").value / 100), false);
+  manualUntil = audio.currentTime + 1e9;
+}
+function randomScene() {
+  const w = WORLDS[Math.floor(Math.random() * WORLDS.length)];
+  setScene(scene(w, Math.random() < 0.5 ? 1 : 0, PAL_NAMES[Math.floor(Math.random() * PAL_NAMES.length)], w === "spiral" ? 0 : 0.15 + Math.random() * 0.3));
+  manualUntil = audio.currentTime + 1e9;
+}
+function sectionAt(t) { let i = 0; for (let j = 0; j < show.sections.length; j++) if (show.sections[j].t <= t) i = j; return i; }
+function applySection(i, melt) {
+  const s = show.sections[i];
+  sectionIdx = i;
+  setScene(scene(s.world, s.mode || 0, s.palette || "acid", s.feedback ?? 0.25), melt);
+  $("recName").textContent = s.note || `${s.world} / ${s.palette}`;
+  $("recMeta").textContent = `${fmt(s.t)} · ${s.world} ${s.mode || 0} · ${typeof s.palette === "string" ? s.palette : "custom"}`;
+  $("caption").hidden = false;
+}
+
+async function loadFile(file) {
+  if (!actx) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = actx.createMediaElementSource(audio);
+    analyser = new Analyser(actx, src);
+    dest = actx.createMediaStreamDestination();
+    src.connect(actx.destination); src.connect(dest);
+  }
+  mixName = file.name.replace(/\.[^.]+$/, "");
+  const h10 = new Uint8Array(await file.slice(0, 10).arrayBuffer());
+  const tagSize = h10.length === 10 && h10[0] === 0x49 ? 20 + ((h10[6] << 21) | (h10[7] << 14) | (h10[8] << 7) | h10[9]) : 10;
+  const tags = readID3(await file.slice(0, Math.min(file.size, tagSize)).arrayBuffer());
+  const rows = parseTracklist(tags.lyrics);
+  show = buildShow(file.name, rows);
+  if (audio.src) URL.revokeObjectURL(audio.src);
+  audio.src = URL.createObjectURL(file);
+  audio.load();
+  analyser.tempo.reset(); analyser.flow = 0;
+  scenePrev = null; sectionIdx = -1; manualUntil = -1;
+  applySection(0, false);
+  $("play").disabled = false; $("seek").disabled = false; $("drop").hidden = true;
+  document.title = `${mixName} · Live Trip VJ`;
+  toast(`${tags.title || mixName}: ${show.sections.length} scenes (${show.source}), ${show.events.length} ear-candy cues`);
+  await actx.resume();
+  audio.play().catch(() => {});
+}
+
+function tick() {
+  requestAnimationFrame(tick);
+  const now = performance.now(), dt = Math.min(0.1, (now - lastTick) / 1000); lastTick = now;
+  const scale = parseFloat($("scale").value), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = Math.round(canvas.clientWidth * dpr), ch = Math.round(canvas.clientHeight * dpr);
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  gl.resize(Math.max(64, Math.round(cw * scale)), Math.max(64, Math.round(ch * scale)));
+  if (!analyser || !sceneCur) { gl.gl.clearColor(0, 0, 0, 1); gl.gl.bindFramebuffer(gl.gl.FRAMEBUFFER, null); gl.gl.clear(gl.gl.COLOR_BUFFER_BIT); return; }
+  const t = audio.currentTime, playing = !audio.paused && !audio.ended;
+  const f = analyser.step(t, playing ? dt : 0);
+  if (show && follow && !audio.paused) {
+    const i = sectionAt(t);
+    if (i !== sectionIdx) { if (t >= manualUntil || i > sectionIdx || t < lastT - 1) { manualUntil = -1; applySection(i, Math.abs(t - lastT) < 1.5); } }
+  }
+  if (show && show.sections.length <= 1 && !audio.paused && t >= cycleAt + 16 * 4 * analyser.tempo.period) { cycleAt = t; randomScene(); }
+  let ev = 0;
+  if (show) for (const te of show.events) { const d = t - te; if (d >= 0 && d < 0.8) ev = Math.max(ev, Math.exp(-d / 0.45) * (1 - Math.exp(-d / 0.03))); }
+  const flash = Math.max(0, 1 - (t - flashAt) / 0.25);
+  const dur = audio.duration || 0;
+  const fade = Math.min(1, t / 1.0, dur ? Math.max(0, (dur - t) / 2.0) : 1);
+  let k = 1;
+  if (scenePrev && meltAt >= 0) { k = Math.max(0, Math.min(1, (t - meltAt + MELT_SECONDS * 0.3) / MELT_SECONDS)); k = k * k * (3 - 2 * k); if (k >= 1) scenePrev = null; }
+  const fb = scenePrev ? sceneCur.feedback * k + scenePrev.feedback * (1 - k) : sceneCur.feedback;
+  gl.frame({ uT: t, uFlow: f.flow, uBeatN: f.beatn, uKick: f.kick, uSnare: f.snare, uHat: f.hat, uBass: f.bass, uOther: f.other, uVox: f.vox,
+             uVoxHit: f.voxhit, uLoud: f.loud, uHue: f.hue, uEvent: ev, uFlash: flash, uFade: fade }, analyser.spec8, sceneCur, scenePrev, k, fb);
+  lastT = t;
+  if ((gl.i & 7) === 0) {
+    $("time").textContent = `${fmt(t)} / ${fmt(dur)}`;
+    if (!seeking) $("seek").value = dur ? Math.round(t / dur * 1000) : 0;
+    $("bpm").textContent = analyser.tempo.bpm ? `${analyser.tempo.bpm.toFixed(1)} bpm${analyser.tempo.manual ? " tap" : ""}` : "-- bpm";
+    $("bpm").classList.toggle("on", f.beatn % 1 < 0.15);
+  }
+}
+
+// ------------------------------------------------------------------ recording: canvas + mix audio -> webm, saved through the viewer
+async function toggleRecord() {
+  if (recorder) { recorder.stop(); return; }
+  if (!dest) { toast("Open a mix first"); return; }
+  const stream = canvas.captureStream(30);
+  for (const tr of dest.stream.getAudioTracks()) stream.addTrack(tr);
+  const mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m)) || "";
+  chunks = [];
+  recorder = new MediaRecorder(stream, { mimeType: mime || undefined, videoBitsPerSecond: 14e6, audioBitsPerSecond: 256e3 });
+  recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  recorder.onstop = async () => {
+    const blob = new Blob(chunks, { type: "video/webm" }); recorder = null; chunks = [];
+    $("record").classList.remove("on"); $("record").textContent = "Record";
+    const filename = `${mixName || "trip"} (live vj).webm`;
+    if (downloads === undefined) downloads = window.claude?.use ? await window.claude.use("downloads") : null;
+    if (downloads) {
+      try { await downloads.save({ filename, data: blob }); toast(`Saved ${filename} (${(blob.size / 1048576).toFixed(0)} MB)`); }
+      catch (e) { toast(e.code === "declined" ? "Not saved" : `Save failed: ${e.message || e.code}`); }
+    } else {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      toast(`${filename}: ${(blob.size / 1048576).toFixed(0)} MB`);
+    }
+  };
+  recorder.start(1000);
+  $("record").classList.add("on"); $("record").textContent = "Stop";
+  toast("Recording the screen and the mix. Press R or Stop to finish.");
+}
+
+// ------------------------------------------------------------------ wiring
+function init() {
+  try { gl = new GL(canvas); } catch (e) { $("drop").innerHTML = `<div><h1>No <b>WebGL2</b></h1><p>${e.message}</p></div>`; return; }
+  for (const w of WORLDS) { const o = document.createElement("option"); o.value = o.textContent = w; $("world").append(o); }
+  for (const p of PAL_NAMES) { const o = document.createElement("option"); o.value = o.textContent = p; $("palette").append(o); }
+  const custom = document.createElement("option"); custom.value = custom.textContent = "custom"; $("palette").append(custom);
+  $("open").onclick = () => $("file").click();
+  $("file").onchange = (e) => { if (e.target.files[0]) loadFile(e.target.files[0]).catch((err) => toast(`Could not open: ${err.message}`)); };
+  document.addEventListener("dragover", (e) => { e.preventDefault(); });
+  document.addEventListener("drop", (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) loadFile(f).catch((err) => toast(`Could not open: ${err.message}`)); });
+  $("play").onclick = () => { if (audio.paused) { actx && actx.resume(); audio.play(); } else audio.pause(); };
+  audio.onplay = () => { $("play").textContent = "Pause"; };
+  audio.onpause = () => { $("play").textContent = "Play"; };
+  $("seek").oninput = () => { seeking = true; };
+  $("seek").onchange = () => { seeking = false; if (audio.duration) audio.currentTime = $("seek").value / 1000 * audio.duration; };
+  audio.onseeked = () => { if (show && follow) { manualUntil = -1; applySection(sectionAt(audio.currentTime), false); scenePrev = null; } };
+  $("world").onchange = fromControls; $("palette").onchange = fromControls; $("feedback").oninput = fromControls;
+  $("mode").onclick = () => { $("mode").textContent = $("mode").textContent.endsWith("1") ? "mode 0" : "mode 1"; fromControls(); };
+  $("random").onclick = randomScene;
+  $("follow").onclick = () => { follow = !follow; $("follow").textContent = `Follow: ${follow ? "on" : "off"}`; if (follow && show) { manualUntil = -1; applySection(sectionAt(audio.currentTime), true); } };
+  $("tap").onclick = () => { if (analyser) { analyser.tempo.tap(audio.currentTime); $("bpm").textContent = analyser.tempo.bpm ? `${analyser.tempo.bpm.toFixed(1)} bpm tap` : "tap again"; } };
+  $("record").onclick = toggleRecord;
+  $("full").onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => toast("Fullscreen is not available here")); };
+  $("hide").onclick = () => { $("console").classList.toggle("hidden-ui"); };
+  const stepWorld = (d) => { const i = (WORLDS.indexOf($("world").value) + d + WORLDS.length) % WORLDS.length; $("world").value = WORLDS[i]; fromControls(); };
+  const stepPal = (d) => { const i = (Math.max(0, PAL_NAMES.indexOf($("palette").value)) + d + PAL_NAMES.length) % PAL_NAMES.length; $("palette").value = PAL_NAMES[i]; fromControls(); };
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+    const k = e.key;
+    if (k === " ") { e.preventDefault(); $("play").click(); }
+    else if (k === "[") stepWorld(-1); else if (k === "]") stepWorld(1);
+    else if (k === "m" || k === "M") $("mode").click();
+    else if (k === "p" || k === "P") stepPal(1);
+    else if (k === "n" || k === "N") randomScene();
+    else if (k === "a" || k === "A") $("follow").click();
+    else if (k === "t" || k === "T") $("tap").click();
+    else if (k === "r" || k === "R") toggleRecord();
+    else if (k === "f" || k === "F") $("full").click();
+    else if (k === "h" || k === "H") $("hide").click();
+    else if (k === "ArrowLeft") audio.currentTime = Math.max(0, audio.currentTime - 10);
+    else if (k === "ArrowRight") audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10);
+    else if (k >= "1" && k <= "9") { const i = parseInt(k) - 1; if (i < WORLDS.length) { $("world").value = WORLDS[i]; fromControls(); } }
+    else return;
+  });
+  let sleepTimer;
+  const wake = () => { document.body.classList.remove("sleep"); clearTimeout(sleepTimer); sleepTimer = setTimeout(() => { if (audio && !audio.paused) document.body.classList.add("sleep"); }, 3000); };
+  document.addEventListener("mousemove", wake); document.addEventListener("keydown", wake); document.addEventListener("touchstart", wake, { passive: true });
+  if (window.claude?.use) window.claude.use("downloads").then((d) => { downloads = d; }).catch(() => { downloads = null; });
+  const test = new URLSearchParams(location.search).get("test");
+  if (test) fetch(test).then((r) => r.blob()).then((b) => loadFile(new File([b], test.split("/").pop()))).catch((e) => toast(`test load failed: ${e.message}`));
+  setScene(scene("mycelium", 0, "mycelium", 0.3), false);
+  sceneCur = null;
+  requestAnimationFrame(tick);
+  // Compile every world up front, one at a time, so a scene change never stalls on the shader compiler.
+  let wi = 0;
+  const warm = () => { if (wi < WORLDS.length) { try { gl.prog(WORLDS[wi]); } catch (e) { console.error(e); toast(`${WORLDS[wi]}: shader failed`, 5000); } wi++; setTimeout(warm, 120); } };
+  setTimeout(warm, 300);
+}
+let seeking = false;
+init();
+</script>

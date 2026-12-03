@@ -1,0 +1,39 @@
+[project]
+name = "stemgrab"
+version = "0.1.0"
+description = "A Spotify link in, four tagged stems per track out, in a folder you choose"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "demucs>=4.1.0",
+    "torch>=2.6",
+    "mutagen>=1.47",
+    "librosa>=0.11.0",
+    "soundfile>=0.13",
+    "numpy>=1.26.4",
+]
+
+[project.scripts]
+stemgrab = "stemgrab.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stemgrab"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.uv]
+# Intel macOS torch wheels stop at 2.2.2 (demucs pins <2.3 there), which holds torch
+# on a version with a critical advisory. Lock only the platforms we run on.
+environments = [
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'linux'",
+]

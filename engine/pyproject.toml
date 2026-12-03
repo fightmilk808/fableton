@@ -1,0 +1,33 @@
+[project]
+name = "fableton-engine"
+version = "0.1.0"
+description = "Offline DJ-mix renderer over a Fableton library: beds on measured bar grids, seamless joins with tempo glides, vocal hooks and 16-step chopped parts, mastered and measured."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-3.0-or-later"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "soundfile>=0.12",
+    "pyloudnorm>=0.1.1",
+    "librosa>=0.10",
+]
+
+[project.optional-dependencies]
+beats = ["beat-this @ git+https://github.com/CPJKU/beat_this.git", "torch"]
+words = ["faster-whisper>=1.0"]
+tag = ["mutagen>=1.47"]
+dev = ["pytest>=8", "mutagen>=1.47"]
+
+[project.scripts]
+fableton-engine = "fableton_engine.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["fableton_engine"]

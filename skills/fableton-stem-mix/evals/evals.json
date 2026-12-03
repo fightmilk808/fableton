@@ -1,0 +1,34 @@
+{
+  "skill": "fableton-stem-mix",
+  "test_cases": [
+    {
+      "name": "basic_mix_request",
+      "input": "Make me a 15-minute stem mix from my Fableton library",
+      "assertions": [
+        "Queries the SQLite library for ready tracks",
+        "Maps phrases before writing the cue sheet",
+        "Produces a sets/*.py file with APPEARANCES using stem masks",
+        "Runs fableton set check and reports the result"
+      ]
+    },
+    {
+      "name": "advanced_layering",
+      "input": "Build a stem mix that teases vocals and layers drums from one track under the bass of another",
+      "assertions": [
+        "Reads references/advanced-stem-mixing.md",
+        "Uses multiple decks with selective stem masks such as V--- and -D--",
+        "Includes thin=True or explicit stem events before cuts",
+        "Validates with set check"
+      ]
+    },
+    {
+      "name": "library_too_small",
+      "input": "Create a long mix right now",
+      "assertions": [
+        "Checks count of tracks with stems and analysis ready",
+        "Reports the shortfall instead of inventing tracks",
+        "Suggests separating more tracks"
+      ]
+    }
+  ]
+}

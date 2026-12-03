@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  /* rem stays 16px so Tailwind sizes (min-h-14 = 56px) hold; body text is smaller. */
+}
+
+body {
+  font-size: 13px;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background: #2a2a2a;
+  color: #e8e8e8;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+}

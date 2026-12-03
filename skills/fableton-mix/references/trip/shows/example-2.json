@@ -1,0 +1,14 @@
+{"sections": [
+ {"at": "0:00", "world": "smoke", "mode": 0, "palette": "ultraviolet", "feedback": 0.3, "note": "Vol 1's closing smoke, recoloured, under the ya-ya-yaaa echo"},
+ {"at": "0:04", "world": "geometry", "mode": 1, "palette": "jazz", "feedback": 0.45, "note": "A Tribe Called Quest - Can I Kick It? (Instrumental)"},
+ {"at": "0:37", "world": "hyper", "mode": 1, "palette": "ice", "feedback": 0.15, "note": "Clipse - When the Last Time"},
+ {"at": "1:15", "world": "blobs", "mode": 1, "palette": "croc", "feedback": 0.3, "note": "Detox Unit - Interior Crocodile (Jump Around squeal rides inside it)"},
+ {"at": "1:52", "world": "mycelium", "mode": 1, "palette": "lobster", "feedback": 0.3, "note": "Tipper - Covered in Lobsters"},
+ {"at": "2:30", "world": "tunnel", "mode": 1, "palette": "rbg", "feedback": 0.2, "note": "Dead Prez - Hip-Hop (Bigger Than Hip-Hop)"},
+ {"at": "3:40", "world": "voronoi", "mode": 1, "palette": "rainbow", "feedback": 0.2, "note": "Two Fingers - Fools Rhythm"},
+ {"at": "4:23", "world": "kifs", "mode": 1, "palette": "cubic", "feedback": 0.15, "note": "Tipper - Cubic Squeal"},
+ {"at": "5:06", "world": "smoke", "mode": 1, "palette": "heaven", "feedback": 0.25, "note": "Kanye West - Follow God"},
+ {"at": "6:09", "world": "julia", "mode": 1, "palette": "sunset", "feedback": 0.2, "note": "Dr. Dre & Snoop Dogg - Nuthin' But A \"G\" Thang"},
+ {"at": "6:49", "world": "oilfilm", "mode": 1, "palette": "sauce", "feedback": 0.2, "note": "Pretty Lights - Hot Like Sauce"},
+ {"at": "7:29", "world": "spiral", "mode": 1, "palette": "ember_violet", "feedback": 0.0, "note": "Tipper - Covered in Lobsters (Finale)"}
+]}
